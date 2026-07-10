@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "source": "xiaohongshu",
+  "profile_url": "https://www.xiaohongshu.com/user/profile/000000000000000000000000",
+  "exported_at": "2026-01-01T00:00:00",
+  "notes": [
+    {
+      "note_id": "000000000000000000000001",
+      "source_url": "https://www.xiaohongshu.com/explore/000000000000000000000001",
+      "note_type": "image",
+      "title": "示例图文笔记标题",
+      "content": "这是正文内容，包含一些描述文字。\n\n#生活记录 #美食分享 #日常",
+      "tags": ["生活记录", "美食分享", "日常"],
+      "media": [
+        {
+          "url": "https://cdn.example.com/demo/image1.jpg",
+          "local_path": null,
+          "kind": "image"
+        }
+      ],
+      "status": "exported"
+    },
+    {
+      "note_id": "000000000000000000000002",
+      "source_url": "https://www.xiaohongshu.com/explore/000000000000000000000002",
+      "note_type": "video",
+      "title": "示例视频笔记",
+      "content": "视频描述文字 #vlog #旅行",
+      "tags": ["vlog", "旅行"],
+      "media": [
+        {
+          "url": "https://cdn.example.com/demo/video.mp4",
+          "local_path": null,
+          "kind": "video"
+        },
+        {
+          "url": "https://cdn.example.com/demo/cover.jpg",
+          "local_path": null,
+          "kind": "cover"
+        }
+      ],
+      "status": "exported"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# 小红书 Web 页面选择器（UI 改版时优先修改此文件）
+
+version: "1.0"
+platform: xiaohongshu
+
+api:
+  user_posted: "/api/sns/web/v1/user_posted"
+  note_feed:
+    - "/api/sns/web/v1/feed"
+    - "/api/sns/web/v2/note"
+    - "/api/sns/web/v1/note"
+    - "/api/sns/web/v2/feed"
+
+profile:
+  note_item: "section.note-item, a[href*='/explore/']"
+  login_markers:
+    - "扫码"
+    - "登录"
+  risk_markers:
+    - "安全限制"
+    - "IP存在风险"
+
+note_detail:
+  desc_selectors:
+    - "#detail-desc"
+    - "#detail-desc .note-text"
+    - '[class*="note-content"]'
+    - ".note-text"
+  image_selector: 'img[src*="sns-webpic"], img[src*="sns-img"]'
+  carousel_next:
+    - '[class*="swiper"] button[class*="next"]'
+    - ".arrow-controller.right"
+
+initial_state:
+  user_notes_path: "user.notes"

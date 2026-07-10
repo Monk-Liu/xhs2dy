@@ -1,0 +1,55 @@
+# 抖音创作者中心页面选择器（UI 改版时优先修改此文件）
+# 文档: docs/TROUBLESHOOTING.md
+
+version: "1.0"
+platform: douyin
+
+urls:
+  upload_hub: "/creator-micro/content/upload"
+  image_editor: "/creator-micro/content/post/image"
+  video_editor_paths:
+    - "/content/post/video"
+    - "/content/publish"
+  manage: "/creator-micro/content/manage"
+
+login_markers:
+  - "新的创作"
+  - "发布视频"
+
+image_upload:
+  tab_text: "发布图文"
+  file_input: "div[class^='container'] input[accept*='image']"
+  file_input_fallback: "input[type='file'][accept*='image']"
+
+video_upload:
+  file_input: "div[class^='container'] input"
+  file_input_fallback: "input[type='file'][accept*='video']"
+  transcoded_marker: '[class^="long-card"] div:has-text("重新上传")'
+
+metadata:
+  title_input: 'input[placeholder*="填写作品标题"], input[placeholder*="标题"]'
+  editor: 'div.zone-container[contenteditable="true"]'
+  editor_fallback: '[contenteditable="true"]'
+
+publish:
+  stash_button: "暂存离开"
+  publish_button: "发布"
+  visibility_private: "仅自己可见"
+  visibility_public: "公开"
+  visibility_section: "发布设置"
+
+cover:
+  choose_text: "选择封面"
+  cover_modal: "div.dy-creator-content-modal"
+  cover_upload: "input.semi-upload-hidden-input"
+
+modals:
+  wrap: ".semi-modal-wrap"
+  close: ".semi-modal-close"
+  dismiss_labels:
+    - "知道了"
+    - "确定"
+    - "完成"
+    - "跳过"
+    - "取消"
+    - "关闭"

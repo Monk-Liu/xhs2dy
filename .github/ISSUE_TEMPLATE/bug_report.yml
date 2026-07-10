@@ -1,0 +1,50 @@
+name: Bug 报告
+description: 功能异常、导出失败、上传失败
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿粘贴 Cookie 或完整 manifest。详见 [DISCLAIMER.md](../DISCLAIMER.md)。
+  - type: input
+    id: version
+    attributes:
+      label: 工具版本
+      placeholder: "pip show xhs-to-dy-migrator 或 git commit"
+    validations:
+      required: true
+  - type: dropdown
+    id: command
+    attributes:
+      label: 执行的命令
+      options:
+        - migrate export
+        - migrate export --all
+        - migrate export --dry-run
+        - migrate upload
+        - migrate refetch
+        - migrate doctor
+        - migrate run
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为 / 报错
+      description: 粘贴终端输出或 `data/logs/pipeline.log` 片段
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 环境
+      description: OS、Python 版本、是否 headless
+      placeholder: "macOS 14, Python 3.12, headless=false"

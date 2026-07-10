@@ -1,0 +1,85 @@
+# 复制此文件为 config.yaml 并填写你的信息
+# cp config.example.yaml config.yaml
+
+xiaohongshu:
+  # 你的小红书主页链接，例如 https://www.xiaohongshu.com/user/profile/xxxxxxxx
+  profile_url: ""
+
+  # 可选：直接填 user_id（若已知，可留空 profile_url 自动解析）
+  user_id: ""
+
+  # 登录态：二选一
+  # 1) cookie 字符串（从浏览器开发者工具复制）
+  cookie: ""
+  # 2) cookie 文件路径（相对项目根目录）
+  cookie_file: "secrets/xhs_cookie.txt"
+
+  # Playwright 浏览器 profile（推荐，migrate login xhs 自动生成）
+  browser_profile: ".playwright/xhs-profile"
+
+  # 导出选项
+  export:
+    # 最多导出多少条（0 = 不限制；增量模式由 batch_size 控制每批条数）
+    max_notes: 0
+    # 笔记类型：all | image | video
+    note_type: all
+    # 导出顺序：oldest=从最早发布开始（推荐迁移）
+    pick_order: oldest
+    # 是否下载图片/视频到本地
+    download_media: true
+    # 导出目录（相对项目根目录）
+    output_dir: "data/exported"
+    # 是否无头模式（首次登录请 false）
+    headless: false
+    # 保留原始分辨率/格式，上传前再转换
+    preserve_original: true
+    # 每条笔记详情抓取间隔（秒）
+    note_delay_seconds: 5.0
+    # 单批最多新导出条数（migrate export 默认）；--all 忽略此项
+    batch_size: 10
+
+douyin:
+  # 抖音创作者中心：https://creator.douyin.com
+  creator_url: "https://creator.douyin.com"
+
+  # 登录态：二选一
+  cookie: ""
+  cookie_file: "secrets/dy_cookie.txt"
+
+  # Playwright 浏览器 profile 目录（保存登录态，推荐）
+  browser_profile: ".playwright/dy-profile"
+
+  # 上传选项
+  upload:
+    # 发布方式（三选一）：
+    #   private — 立即发布为「仅自己可见」（推荐，可在作品管理改公开）
+    #   public  — 立即发布为「公开可见」
+    #   stash   — 网页端「暂存离开」（在发布页恢复，不在草稿箱列表）
+    publish_mode: "public"
+    save_as_draft: true
+    # 每条上传间隔（秒），降低风控风险
+    interval_seconds: 120
+    # 是否使用无头浏览器（首次登录请设为 false）
+    headless: false
+    # 单次运行最多上传多少条（0 = 不限制）
+    max_uploads: 0
+
+transform:
+  # 抖音标题最大字数
+  max_title_length: 30
+  # 正文最大字数（0 = 不截断）
+  max_desc_length: 0
+  # 最多保留几个话题标签
+  max_tags: 5
+  # 转换结果目录
+  output_dir: "data/transformed"
+
+pipeline:
+  # 日志目录
+  log_dir: "data/logs"
+  # 是否在失败时继续处理下一条
+  continue_on_error: true
+  # 跳过已成功上传的笔记（基于 note_id 去重）
+  skip_uploaded: true
+  # 状态文件，记录每条笔记的处理进度
+  state_file: "data/state.json"

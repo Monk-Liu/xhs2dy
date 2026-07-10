@@ -1,0 +1,42 @@
+name: 平台 UI 改版
+description: 小红书/抖音页面结构变化导致选择器失效
+title: "[UI] "
+labels: ["platform-ui"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        页面改版时请优先尝试更新 `migrate/selectors/douyin.yaml` 或 `migrate/selectors/xhs.yaml`。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 受影响平台
+      options:
+        - 抖音创作者中心
+        - 小红书 Web
+        - 两者
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 失败时的页面 URL
+      placeholder: "https://creator.douyin.com/..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 截图说明
+      description: 可描述截图内容；请勿包含 Cookie/个人信息
+  - type: textarea
+    id: selectors
+    attributes:
+      label: 已知失效的选择器（如有）
+      placeholder: "例如 publish_button: button:has-text('发布')"

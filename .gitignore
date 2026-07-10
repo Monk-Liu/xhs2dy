@@ -1,0 +1,19 @@
+config.yaml
+secrets/
+data/
+.playwright/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+.ruff_cache/
+.pytest_cache/
+*.log
+
+# 保留脱敏样例（根目录 samples/ 可提交；data/ 整体忽略）
+!samples/
+!samples/**
