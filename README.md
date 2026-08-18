@@ -10,6 +10,7 @@
 - 合并 `__INITIAL_STATE__` 笔记列表，缓解 Web API 漏抓问题
 - 转换为抖音标题/正文/话题格式
 - Playwright 自动化上传至抖音创作者中心
+- 批量修改小红书笔记可见范围（仅自己可见 / 公开，默认 dry-run）
 - `migrate doctor` 环境诊断、`export --dry-run` 预览、`refetch --url` 单链补抓
 
 ## 快速开始
@@ -53,12 +54,13 @@ data/exported/     data/transformed/     data/state.json
 | `migrate init` | 初始化 config 与目录 |
 | `migrate doctor` | 诊断 Python / Playwright / 登录态 / 磁盘 / 网络 |
 | `migrate check` | 检查配置是否完整 |
-| `migrate login xhs` / `dy` | 扫码登录 |
+| `migrate login xhs` / `xhs-creator` / `dy` | 扫码登录（www / 创作平台 / 抖音） |
 | `migrate export` | 增量导出（默认每批 10 条） |
 | `migrate export --all` | 全量导出剩余笔记 |
 | `migrate export --dry-run` | 仅列出待导出 note_id，不下载 |
 | `migrate transform` | 格式转换 |
 | `migrate upload` | 上传到抖音（`--publish` 可覆盖可见范围） |
+| `migrate visibility private\|public` | 批量改小红书笔记权限（默认 dry-run；`--apply` 才执行） |
 | `migrate status` | 查看每条笔记状态 |
 | `migrate sync-state` | 从 manifest 同步 state |
 | `migrate refetch <id> --url <link>` | 单条补抓（可加 `--export-only`） |

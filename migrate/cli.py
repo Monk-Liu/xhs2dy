@@ -63,10 +63,14 @@ def init() -> None:
     readme_hint.touch(exist_ok=True)
     console.print("\n下一步:")
     console.print("  1. 编辑 [bold]config.yaml[/bold] 填写账号信息")
-    console.print("  2. [bold]migrate login xhs[/bold] 登录小红书")
+    console.print("  2. [bold]migrate login xhs[/bold] 登录小红书（导出）")
     console.print("  3. [bold]migrate login dy[/bold]  登录抖音创作者中心")
     console.print("  4. [bold]migrate export[/bold]     分批导出小红书（默认每批 10 条）")
     console.print("  5. [bold]migrate upload[/bold]    按时间顺序逐批发布到抖音")
+    console.print(
+        "  （可选）[bold]migrate login xhs-creator[/bold] + "
+        "[bold]migrate visibility private[/bold] 批量改小红书可见范围"
+    )
 
 
 @app.command()
@@ -151,7 +155,7 @@ def check(
 
 @app.command("login")
 def login_cmd(
-    platform: str = typer.Argument(..., help="平台: dy（抖音）"),
+    platform: str = typer.Argument(..., help="平台: dy / xhs / xhs-creator"),
     headless: bool = typer.Option(False, "--headless", help="无头模式（首次登录请关闭）"),
     config: Path = typer.Option(None, "--config", "-c"),
 ) -> None:
@@ -170,9 +174,116 @@ def login_cmd(
         exporter = XiaohongshuExporter(cfg, PROJECT_ROOT)
         asyncio.run(exporter.login(headless=headless))
         console.print("[green]小红书登录态已保存[/green]")
+    elif platform in ("xhs-creator", "creator", "xhs_creator"):
+        from migrate.browser.xhs_visibility import login_creator_interactive
+
+        vis = cfg.xiaohongshu.visibility
+        asyncio.run(
+            login_creator_interactive(
+                PROJECT_ROOT / vis.browser_profile,
+                creator_url=vis.creator_url,
+                headless=headless,
+            )
+        )
+        console.print("[green]小红书创作服务平台登录态已保存[/green]")
     else:
-        console.print(f"[red]未知平台: {platform}，支持 dy / xhs[/red]")
+        console.print(
+            f"[red]未知平台: {platform}，支持 dy / xhs / xhs-creator[/red]"
+        )
         raise typer.Exit(1)
+
+
+def _parse_visibility_mode(value: str) -> str:
+    mode = value.strip().lower()
+    aliases = {
+        "private": "private",
+        "仅自己可见": "private",
+        "self": "private",
+        "public": "public",
+        "公开": "public",
+    }
+    if mode not in aliases:
+        raise typer.BadParameter("mode 可选: private（仅自己可见）| public（公开）")
+    return aliases[mode]
+
+
+@app.command("visibility")
+def visibility_cmd(
+    mode: str = typer.Argument(..., help="目标可见范围: private | public"),
+    dry_run: bool = typer.Option(
+        True,
+        "--dry-run/--apply",
+        help="默认预览不改权限；加 --apply 才真正批量修改",
+    ),
+    limit: int = typer.Option(
+        None,
+        "--limit",
+        "-n",
+        help="最多处理条数（默认 config.xiaohongshu.visibility.max_notes）",
+    ),
+    config: Path = typer.Option(None, "--config", "-c"),
+) -> None:
+    """批量修改小红书笔记可见范围（创作服务平台笔记管理）。
+
+    默认 --dry-run 只列出将处理的笔记，不改权限。确认后使用 --apply。
+    """
+    from rich.table import Table
+
+    from migrate.browser.xhs_visibility import batch_set_visibility, visibility_label
+
+    cfg_path = _resolve_config(config)
+    cfg = _load_config(cfg_path)
+    vis = cfg.xiaohongshu.visibility
+    parsed = _parse_visibility_mode(mode)
+    max_notes = vis.max_notes if limit is None else limit
+    label = visibility_label(parsed)  # type: ignore[arg-type]
+
+    console.print(
+        f"[bold cyan]小红书笔记可见范围[/bold cyan] → {label}"
+        + (" [yellow](dry-run)[/yellow]" if dry_run else " [red](将实际修改)[/red]")
+    )
+    if not dry_run:
+        console.print(
+            "[yellow]将在创作服务平台批量修改权限；请确认账号正确后再继续。[/yellow]"
+        )
+
+    result = asyncio.run(
+        batch_set_visibility(
+            PROJECT_ROOT / vis.browser_profile,
+            mode=parsed,  # type: ignore[arg-type]
+            creator_url=vis.creator_url,
+            note_manager_path=vis.note_manager_path,
+            headless=vis.headless,
+            dry_run=dry_run,
+            max_notes=max_notes,
+            page_delay_seconds=vis.page_delay_seconds,
+        )
+    )
+
+    table = Table(title="可见范围变更" + ("预览" if dry_run else "结果"))
+    table.add_column("#", style="dim")
+    table.add_column("标题")
+    for i, title in enumerate(result.note_titles, 1):
+        table.add_row(str(i), title)
+    if result.note_titles:
+        console.print(table)
+
+    console.print(
+        f"页数 {result.pages_visited} · 识别 {result.notes_seen} 条"
+        + (f" · 已修改约 {result.notes_changed} 条" if not dry_run else "")
+    )
+    for err in result.errors:
+        console.print(f"[red]{err}[/red]")
+    if result.errors:
+        raise typer.Exit(1)
+    if dry_run:
+        console.print(
+            f"[dim]确认无误后执行: migrate visibility {parsed} --apply"
+            + (f" -n {max_notes}" if max_notes else "")
+            + "[/dim]"
+        )
+    else:
+        console.print(f"[green]已请求将可见范围设为「{label}」[/green]")
 
 
 @app.command()

@@ -38,6 +38,16 @@ xiaohongshu:
     # 单批最多新导出条数（migrate export 默认）；--all 忽略此项
     batch_size: 10
 
+  # 批量修改笔记可见范围（创作服务平台，与 www 登录态分离）
+  visibility:
+    creator_url: "https://creator.xiaohongshu.com"
+    note_manager_path: "/new/note-manager"
+    browser_profile: ".playwright/xhs-creator-profile"
+    headless: false
+    page_delay_seconds: 2.0
+    # 单次最多处理条数（0 = 不限制）
+    max_notes: 0
+
 douyin:
   # 抖音创作者中心：https://creator.douyin.com
   creator_url: "https://creator.douyin.com"

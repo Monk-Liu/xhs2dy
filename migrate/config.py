@@ -22,6 +22,19 @@ class XhsExportConfig(BaseModel):
     batch_size: int = 10
 
 
+class XhsVisibilityConfig(BaseModel):
+    """小红书创作服务平台：批量修改笔记可见范围。"""
+
+    creator_url: str = "https://creator.xiaohongshu.com"
+    note_manager_path: str = "/new/note-manager"
+    # 与 www 主站登录态分离（创作平台需单独扫码）
+    browser_profile: str = ".playwright/xhs-creator-profile"
+    headless: bool = False
+    page_delay_seconds: float = 2.0
+    # 单次最多处理多少条（0=不限制，按列表翻页直到结束）
+    max_notes: int = 0
+
+
 class XhsConfig(BaseModel):
     profile_url: str = ""
     user_id: str = ""
@@ -29,6 +42,7 @@ class XhsConfig(BaseModel):
     cookie_file: str = "secrets/xhs_cookie.txt"
     browser_profile: str = ".playwright/xhs-profile"
     export: XhsExportConfig = Field(default_factory=XhsExportConfig)
+    visibility: XhsVisibilityConfig = Field(default_factory=XhsVisibilityConfig)
 
     @model_validator(mode="after")
     def validate_source(self) -> XhsConfig:

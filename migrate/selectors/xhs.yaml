@@ -33,3 +33,36 @@ note_detail:
 
 initial_state:
   user_notes_path: "user.notes"
+
+# 创作服务平台：批量修改笔记可见范围（UI 改版时优先改这里）
+visibility:
+  note_manager_url: "https://creator.xiaohongshu.com/new/note-manager"
+  login_markers:
+    - "短信登录"
+    - "扫码登录"
+    - "发送验证码"
+  logged_in_markers:
+    - "笔记管理"
+    - "内容管理"
+    - "笔记数据"
+    - "创作首页"
+  select_all_texts:
+    - "全选"
+    - "选择全部"
+  batch_permission_texts:
+    - "批量修改权限"
+    - "修改权限"
+    - "批量设置权限"
+  permission_private: "仅自己可见"
+  permission_public: "公开"
+  confirm_texts:
+    - "确定"
+    - "确认"
+    - "保存"
+  next_page_texts:
+    - "下一页"
+    - "下页"
+  row_title_selectors:
+    - "table tbody tr"
+    - "[class*='note-list'] [class*='item']"
+    - "[class*='NoteList'] [class*='item']"

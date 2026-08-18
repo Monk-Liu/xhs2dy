@@ -130,6 +130,7 @@ class XiaohongshuExporter(BaseExporter):
             user_id, xhs.profile_url, cookie_str=cookie
         )
         cookie = scraper.cookie_str or cookie
+        self._persist_cookie(cookie)
 
         existing: dict[str, NoteRecord] = {}
         if out_path.exists():
@@ -242,6 +243,19 @@ class XiaohongshuExporter(BaseExporter):
             secret_cookie.write_text(cookie_str, encoding="utf-8")
             self.logger.info("Cookie 已写入 %s", secret_cookie)
 
+    def _persist_cookie(self, cookie_str: str) -> None:
+        """把当前 session cookie 写回 secrets，避免下次用过期文件覆盖 profile。"""
+        if not cookie_str.strip() or "web_session=" not in cookie_str:
+            return
+        xhs = self.config.xiaohongshu
+        secret_cookie = self.project_root / xhs.cookie_file
+        secret_cookie.parent.mkdir(parents=True, exist_ok=True)
+        secret_cookie.write_text(cookie_str.strip(), encoding="utf-8")
+        temp_cookie = self.project_root / xhs.browser_profile
+        sibling = temp_cookie.parent / "xhs_cookies.json"
+        sibling.write_text(cookie_str.strip(), encoding="utf-8")
+        self.logger.info("已刷新登录 cookie → %s", secret_cookie)
+
     async def _export_incremental(self, *, limit: int | None = None) -> Manifest:
         xhs = self.config.xiaohongshu
         user_id = xhs.user_id or self._resolve_user_id(xhs.profile_url)
@@ -278,6 +292,7 @@ class XiaohongshuExporter(BaseExporter):
             )
 
         cookie = scraper.cookie_str or cookie
+        self._persist_cookie(cookie)
         if xhs.export.download_media:
             notes = [self._download_media(n, cookie) for n in notes]
 
@@ -382,6 +397,8 @@ class XiaohongshuExporter(BaseExporter):
         if record is None:
             raise RuntimeError(f"重新抓取失败: {note_id}")
 
+        cookie = scraper.cookie_str or cookie
+        self._persist_cookie(cookie)
         if xhs.export.download_media:
             record = self._download_media(record, cookie)
 

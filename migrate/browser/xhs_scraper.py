@@ -142,8 +142,7 @@ class XhsBrowserScraper:
                 locale="zh-CN",
             )
             page = context.pages[0] if context.pages else await context.new_page()
-            if cookie_str:
-                await context.add_cookies(parse_cookie_header(cookie_str))
+            await _apply_cookie_str(context, cookie_str)
             self._cookie_str = await _cookies_to_str(context)
 
             async def on_response(response: Response) -> None:
@@ -164,6 +163,7 @@ class XhsBrowserScraper:
             page.on("response", on_response)
             logger.info("打开主页（单会话全量导出）: %s", profile)
             await page.goto(profile, wait_until="domcontentloaded", timeout=60000)
+            await _wait_for_document_body(page)
             await asyncio.sleep(2)
             try:
                 await _ensure_logged_in(page)
@@ -263,8 +263,7 @@ class XhsBrowserScraper:
                 locale="zh-CN",
             )
             page = context.pages[0] if context.pages else await context.new_page()
-            if cookie_str:
-                await context.add_cookies(parse_cookie_header(cookie_str))
+            await _apply_cookie_str(context, cookie_str)
             self._cookie_str = await _cookies_to_str(context)
 
             async def on_response(response: Response) -> None:
@@ -315,8 +314,7 @@ class XhsBrowserScraper:
                 locale="zh-CN",
             )
             page = context.pages[0] if context.pages else await context.new_page()
-            if cookie_str:
-                await context.add_cookies(parse_cookie_header(cookie_str))
+            await _apply_cookie_str(context, cookie_str)
             self._cookie_str = await _cookies_to_str(context)
 
             for idx, summary in enumerate(summaries, 1):
@@ -357,8 +355,7 @@ class XhsBrowserScraper:
                     locale="zh-CN",
                 )
                 page = context.pages[0] if context.pages else await context.new_page()
-                if cookie_str:
-                    await context.add_cookies(parse_cookie_header(cookie_str))
+                await _apply_cookie_str(context, cookie_str)
                 self._cookie_str = await _cookies_to_str(context)
 
                 async def on_response(response: Response) -> None:
@@ -404,8 +401,7 @@ class XhsBrowserScraper:
                 locale="zh-CN",
             )
             page = context.pages[0] if context.pages else await context.new_page()
-            if cookie_str:
-                await context.add_cookies(parse_cookie_header(cookie_str))
+            await _apply_cookie_str(context, cookie_str)
             self._cookie_str = await _cookies_to_str(context)
             detail = await self._fetch_note_detail(page, summary)
             await context.close()
@@ -572,6 +568,26 @@ async def _cookies_to_str(context: BrowserContext) -> str:
     return "; ".join(f"{c['name']}={c['value']}" for c in cookies)
 
 
+async def _profile_has_xhs_session(context: BrowserContext) -> bool:
+    cookies = await context.cookies()
+    return any(c.get("name") == "web_session" and c.get("value") for c in cookies)
+
+
+async def _apply_cookie_str(context: BrowserContext, cookie_str: str) -> None:
+    """仅在 profile 尚无有效 web_session 时注入 cookie 文件。
+
+    否则会用过期的 secrets/xhs_cookie.txt 覆盖 persistent profile 里的有效登录态，
+    表现为「每次运行都要重新扫码」。
+    """
+    if not cookie_str.strip():
+        return
+    if await _profile_has_xhs_session(context):
+        logger.info("已复用 browser profile 登录态，跳过注入 cookie 文件")
+        return
+    await context.add_cookies(parse_cookie_header(cookie_str))
+    logger.info("profile 无有效 session，已从 cookie 文件注入登录态")
+
+
 async def _ensure_logged_in(page: Page) -> None:
     body = await page.locator("body").inner_text()
     if "安全限制" in body or "IP存在风险" in body:
@@ -585,6 +601,24 @@ async def _ensure_logged_in(page: Page) -> None:
         )
 
 
+async def _wait_for_document_body(page: Page, *, timeout_ms: int = 30000) -> None:
+    """等待 document.body 可用，避免 SPA 首屏未挂载时 scrollHeight 报错。"""
+    await page.wait_for_function(
+        "() => !!(document.body || document.documentElement)",
+        timeout=timeout_ms,
+    )
+
+
+async def _scroll_to_page_bottom(page: Page) -> None:
+    await _wait_for_document_body(page)
+    await page.evaluate(
+        """() => {
+          const root = document.scrollingElement || document.documentElement || document.body;
+          if (root) window.scrollTo(0, root.scrollHeight);
+        }"""
+    )
+
+
 async def _scroll_profile(page: Page, should_continue, *, max_rounds: int = 80) -> None:
     stale_rounds = 0
     last_count = 0
@@ -594,7 +628,7 @@ async def _scroll_profile(page: Page, should_continue, *, max_rounds: int = 80) 
             logger.info("API 指示已无更多笔记，停止滚动")
             break
 
-        await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        await _scroll_to_page_bottom(page)
         await asyncio.sleep(1.8)
 
         count = await page.locator('section.note-item, a[href*="/explore/"]').count()
@@ -612,6 +646,7 @@ async def _scroll_profile_for_full_notes(page: Page, *, max_rounds: int = 80) ->
     """滚动主页直到前端缓存的笔记列表稳定（不依赖 user_posted 的 has_more）。"""
     stale_rounds = 0
     last_count = 0
+    await _wait_for_document_body(page)
 
     for _ in range(max_rounds):
         count = await _count_profile_notes_in_state(page)
@@ -625,7 +660,7 @@ async def _scroll_profile_for_full_notes(page: Page, *, max_rounds: int = 80) ->
             logger.info("主页笔记列表已稳定（%d 条），停止滚动", last_count)
             break
 
-        await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        await _scroll_to_page_bottom(page)
         await asyncio.sleep(1.8)
 
 

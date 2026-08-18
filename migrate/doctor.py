@@ -127,6 +127,15 @@ def _check_xhs_credentials(report: DoctorReport, config: AppConfig, root: Path) 
         xhs.profile_url or xhs.user_id or "未填写",
         "编辑 config.yaml 填写 xiaohongshu.profile_url",
     )
+    creator_profile = root / xhs.visibility.browser_profile
+    report.add(
+        "小红书创作平台登录态（改权限可选）",
+        True,
+        f"profile={xhs.visibility.browser_profile}"
+        if creator_profile.exists()
+        else "未登录（仅 migrate visibility 需要；migrate login xhs-creator）",
+        "",
+    )
 
 
 def _check_dy_credentials(report: DoctorReport, config: AppConfig, root: Path) -> None:

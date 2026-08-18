@@ -47,8 +47,8 @@ douyin:
 
 | `publish_mode` | 行为 |
 |----------------|------|
-| `private` | 立即发布，**仅自己可见**（推荐，可在作品管理改公开） |
-| `public` | 立即发布，**公开可见** |
+| `private` | 立即发布，**仅自己可见** |
+| `public` | 立即发布，**公开可见**（默认） |
 | `stash` | 暂存离开，下次在发布页继续编辑 |
 
 单次覆盖（不改 config）：
@@ -61,11 +61,14 @@ migrate run --publish private
 ## 登录
 
 ```bash
-migrate login xhs    # 小红书扫码
-migrate login dy     # 抖音创作者中心扫码
+migrate login xhs           # 小红书 www 扫码（导出用）
+migrate login xhs-creator   # 小红书创作服务平台（批量改权限用）
+migrate login dy            # 抖音创作者中心扫码
 ```
 
 登录态保存在 `.playwright/` 与 `secrets/`，**不要提交到 Git**。
+
+www 主站与创作服务平台登录态相互独立：导出用 `xhs`，批量改笔记权限用 `xhs-creator`。
 
 ## 推荐工作流
 
@@ -92,6 +95,20 @@ migrate refetch <note_id> --url "https://www.xiaohongshu.com/explore/..." --expo
 migrate transform && migrate upload
 ```
 
+### 批量修改小红书笔记可见范围
+
+在创作服务平台「笔记管理」中批量设为仅自己可见或公开。默认 **dry-run**（只预览，不改权限）：
+
+```bash
+migrate login xhs-creator
+migrate visibility private          # 预览：将改为「仅自己可见」
+migrate visibility public           # 预览：将改为「公开」
+migrate visibility private --apply  # 真正执行
+migrate visibility private --apply -n 20   # 最多处理 20 条
+```
+
+页面改版时修改 `migrate/selectors/xhs.yaml` 中的 `visibility` 段。
+
 ## 数据目录
 
 | 路径 | 说明 |
@@ -116,7 +133,7 @@ migrate transform
 页面改版时优先修改：
 
 - `migrate/selectors/douyin.yaml` — 抖音创作者中心
-- `migrate/selectors/xhs.yaml` — 小红书 Web
+- `migrate/selectors/xhs.yaml` — 小红书 Web / 创作平台（含 `visibility` 批量改权限）
 
 修改后执行 `migrate doctor` 确认文件可读。
 
